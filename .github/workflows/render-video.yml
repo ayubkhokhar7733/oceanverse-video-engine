@@ -89,6 +89,14 @@ on:
         description: "Thumbnail red highlight line"
         required: false
         default: "NO ESCAPE"
+      youtube_upload:
+        description: "Auto-upload to YouTube via Data API v3 (true/false)"
+        required: false
+        default: "false"
+      youtube_privacy:
+        description: "YouTube privacy (private, unlisted, public)"
+        required: false
+        default: "private"
 
 jobs:
   render:
@@ -152,6 +160,27 @@ jobs:
           if [ "${{ inputs.thumbnail }}" = "false" ]; then ARGS+=(--no-thumbnail); fi
 
           python "${ARGS[@]}"
+
+      - name: Auto-Upload to YouTube (if enabled)
+        if: inputs.youtube_upload == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          EP_DIR="episodes/${{ inputs.episode_id }}"
+          LANG_CODE="fr"
+          if [ "${{ inputs.language }}" = "English" ]; then LANG_CODE="en"; fi
+          if [ "${{ inputs.language }}" = "Spanish" ]; then LANG_CODE="es"; fi
+          VIDEO_FILE="$EP_DIR/build/episode.mp4"
+          if [ "${{ inputs.format }}" = "9:16" ]; then VIDEO_FILE="$EP_DIR/build/short.mp4"; fi
+          python -m paper_engine.youtube_upload \
+            --video "$VIDEO_FILE" \
+            --title "${{ inputs.title }}" \
+            --description "Plongez dans les profondeurs avec L'Atlas des Abysses (@AtlasDesAbysses). #océan #abysses #documentaire" \
+            --privacy "${{ inputs.youtube_privacy }}" \
+            --language "$LANG_CODE" \
+            --thumbnail "$EP_DIR/build/thumbnail.png"
 
       - name: Upload Rendered Video, Short & Thumbnail Artifacts
         uses: actions/upload-artifact@v4

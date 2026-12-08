@@ -384,7 +384,17 @@
       </div>
 
       <div class="card">
-        <h2>5. GitHub Actions Cloud Render</h2>
+        <h2>5. GitHub Actions Cloud Render &amp; YouTube Upload</h2>
+        <div class="toggle-row">
+          <span>Auto-Upload Directly to YouTube (API v3)</span>
+          <input id="ytUploadToggle" type="checkbox" />
+        </div>
+        <label>YouTube Upload Privacy</label>
+        <select id="ytPrivacySelect">
+          <option value="private" selected>Private (review before publishing)</option>
+          <option value="unlisted">Unlisted</option>
+          <option value="public">Public</option>
+        </select>
         <label>GitHub Repo (owner/repo)</label>
         <input id="repoInput" type="text" value="ayubkhokhar7733/oceanverse-video-engine" />
         <label>GitHub Personal Access Token (stored in your browser only)</label>
@@ -529,6 +539,8 @@
       thumbnail: String(document.getElementById("thumbToggle").checked),
       thumb_headline: document.getElementById("thumbHeadline").value.trim(),
       thumb_highlight: document.getElementById("thumbHighlight").value.trim(),
+      youtube_upload: String(document.getElementById("ytUploadToggle").checked),
+      youtube_privacy: document.getElementById("ytPrivacySelect").value,
     };
 
     setStatus("Dispatching cloud render to GitHub Actions...");
