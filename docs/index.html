@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Oceanverse Studio — Cloud Video Engine</title>
+<title>L'Atlas des Abysses — Studio Cloud</title>
 <style>
   :root {
     --bg: #07131c;
@@ -193,8 +193,8 @@
 <!-- PIN LOCK SCREEN -->
 <section id="pinScreen">
   <div class="pin-card">
-    <div class="brand-badge" style="margin:0 auto 14px;">OV</div>
-    <h1>Oceanverse Studio</h1>
+    <div class="brand-badge" style="margin:0 auto 14px;">AA</div>
+    <h1>L'Atlas des Abysses</h1>
     <p>Enter your studio PIN to access the cloud video generator.</p>
     <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
     <button id="pinBtn" class="btn btn-full">Unlock Dashboard</button>
@@ -206,10 +206,10 @@
 <main id="app" class="hidden">
   <header>
     <div class="brand">
-      <div class="brand-badge">OV</div>
+      <div class="brand-badge">AA</div>
       <div>
-        <h1>Oceanverse Cloud Studio</h1>
-        <span>GitHub Actions Paper-Cutout Video &amp; Thumbnail Engine</span>
+        <h1>L'Atlas des Abysses — Studio</h1>
+        <span>GitHub Actions Paper-Cutout Video &amp; Thumbnail Engine (@AtlasDesAbysses)</span>
       </div>
     </div>
     <div style="display:flex;gap:10px;">
@@ -230,17 +230,17 @@
 
         <div id="modeGenerate">
           <label>Video Topic</label>
-          <input id="topicInput" type="text" value="What Lives At The Bottom Of The Mariana Trench?" placeholder="e.g. Why Orcas Never Attack Humans" />
+          <input id="topicInput" type="text" value="Qu'a-t-on vraiment trouvé au fond de la Fosse des Mariannes ?" placeholder="e.g. Pourquoi les orques refusent de nous attaquer" />
           <div class="row">
             <div>
               <label>Target Length (minutes)</label>
-              <input id="durationInput" type="number" step="0.5" min="0.5" max="25" value="0.5" />
+              <input id="durationInput" type="number" step="0.5" min="0.5" max="25" value="1" />
             </div>
             <div>
               <label>Language</label>
               <select id="langSelect">
+                <option value="French" selected>French (Français)</option>
                 <option value="English">English</option>
-                <option value="French">French (Français)</option>
                 <option value="Spanish">Spanish (Español)</option>
                 <option value="Urdu">Urdu</option>
               </select>
@@ -258,11 +258,11 @@
         <div class="row">
           <div>
             <label>Episode Folder ID</label>
-            <input id="episodeIdInput" type="text" value="ep_cloud_01" />
+            <input id="episodeIdInput" type="text" value="ep01_mariannes" />
           </div>
           <div>
             <label>Video Title</label>
-            <input id="titleInput" type="text" value="What Lives At 11,000 Meters?" />
+            <input id="titleInput" type="text" value="Qu'a-t-on Trouvé À 11 000 Mètres ?" />
           </div>
         </div>
       </div>
@@ -276,7 +276,7 @@
         <div class="row">
           <div>
             <label>Channel Logo Text</label>
-            <input id="channelLogoText" type="text" value="OCEANVERSE" />
+            <input id="channelLogoText" type="text" value="ATLAS DES ABYSSES" />
           </div>
           <div>
             <label>Channel Logo Position</label>
@@ -294,7 +294,7 @@
         <div class="row">
           <div>
             <label>Topic Logo Text (leave blank for auto)</label>
-            <input id="topicLogoText" type="text" value="MARIANA TRENCH" />
+            <input id="topicLogoText" type="text" value="FOSSE DES MARIANNES" />
           </div>
           <div>
             <label>Topic Logo Position</label>
@@ -324,11 +324,11 @@
         <div class="row">
           <div>
             <label>Main Headline (White)</label>
-            <input id="thumbHeadline" type="text" value="11,000 METERS" />
+            <input id="thumbHeadline" type="text" value="11 000 MÈTRES" />
           </div>
           <div>
             <label>Highlight Line (Red)</label>
-            <input id="thumbHighlight" type="text" value="NO ESCAPE" />
+            <input id="thumbHighlight" type="text" value="SANS RETOUR" />
           </div>
         </div>
       </div>
@@ -357,17 +357,17 @@
         </div>
 
         <label>Short Top Hook Banner</label>
-        <input id="hookInput" type="text" value="11,000 METERS DEEP" />
+        <input id="hookInput" type="text" value="11 000 MÈTRES DE PROFONDEUR" />
 
         <div class="row">
           <div>
             <label>Narrator Voice</label>
             <select id="voiceSelect">
+              <option value="fr-FR-HenriNeural" selected>Henri (FR Documentary)</option>
+              <option value="fr-FR-DeniseNeural">Denise (FR Female)</option>
               <option value="en-US-ChristopherNeural">Christopher (EN Deep)</option>
               <option value="en-US-AndrewNeural">Andrew (EN Natural)</option>
               <option value="en-US-GuyNeural">Guy (EN Documentary)</option>
-              <option value="en-US-JennyNeural">Jenny (EN Female)</option>
-              <option value="fr-FR-HenriNeural">Henri (FR Documentary)</option>
             </select>
           </div>
           <div>
