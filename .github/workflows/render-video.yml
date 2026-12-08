@@ -1,0 +1,166 @@
+name: Render Paper-Cutout Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Script mode (generate or script)"
+        required: true
+        default: "generate"
+        type: choice
+        options: ["generate", "script"]
+      episode_id:
+        description: "Episode folder ID"
+        required: true
+        default: "ep_cloud_01"
+      title:
+        description: "Video title"
+        required: true
+        default: "What Lives At 11,000 Meters?"
+      topic:
+        description: "Topic (used when mode=generate)"
+        required: false
+        default: "What Lives At The Bottom Of The Mariana Trench?"
+      duration_min:
+        description: "Target duration in minutes (when mode=generate)"
+        required: false
+        default: "0.5"
+      language:
+        description: "Script language"
+        required: false
+        default: "English"
+      script_text:
+        description: "Custom script text (used when mode=script)"
+        required: false
+        default: ""
+      format:
+        description: "Output format (16:9, 9:16, both)"
+        required: false
+        default: "both"
+      fps:
+        description: "Frame rate (24 or 30)"
+        required: false
+        default: "24"
+      hook_text:
+        description: "Vertical Short top hook banner"
+        required: false
+        default: "11,000 METERS DEEP"
+      voice:
+        description: "Edge TTS voice"
+        required: false
+        default: "en-US-ChristopherNeural"
+      media_source:
+        description: "Media source (auto, cloudflare, pexels, pixabay, wikimedia)"
+        required: false
+        default: "auto"
+      channel_logo:
+        description: "Channel logo text (blank disables)"
+        required: false
+        default: "OCEANVERSE"
+      channel_logo_pos:
+        description: "Channel logo position (top-left or top-right)"
+        required: false
+        default: "top-left"
+      topic_logo:
+        description: "Topic logo text (blank disables)"
+        required: false
+        default: "MARIANA TRENCH"
+      topic_logo_pos:
+        description: "Topic logo position (top-left or top-right)"
+        required: false
+        default: "top-right"
+      subtitles:
+        description: "Enable bottom subtitles (true/false)"
+        required: false
+        default: "true"
+      music:
+        description: "Enable copyright-free music & SFX (true/false)"
+        required: false
+        default: "true"
+      thumbnail:
+        description: "Generate 1280x720 HTML/CSS thumbnail (true/false)"
+        required: false
+        default: "true"
+      thumb_headline:
+        description: "Thumbnail white headline"
+        required: false
+        default: "11,000 METERS"
+      thumb_highlight:
+        description: "Thumbnail red highlight line"
+        required: false
+        default: "NO ESCAPE"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg & fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies & Playwright Chromium
+        run: |
+          pip install -r requirements.txt playwright
+          playwright install chromium --with-deps
+
+      - name: Render Video, Short, and HTML/CSS Thumbnail
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          INPUT_SCRIPT: ${{ inputs.script_text }}
+        run: |
+          EP_DIR="episodes/${{ inputs.episode_id }}"
+          mkdir -p "$EP_DIR"
+          if [ "${{ inputs.mode }}" = "script" ]; then
+            printf "%s\n" "$INPUT_SCRIPT" > "$EP_DIR/script.txt"
+          fi
+
+          ARGS=(
+            -m paper_engine run "$EP_DIR"
+            --mode "${{ inputs.mode }}"
+            --topic "${{ inputs.topic }}"
+            --duration "${{ inputs.duration_min }}"
+            --language "${{ inputs.language }}"
+            --title "${{ inputs.title }}"
+            --format "${{ inputs.format }}"
+            --fps "${{ inputs.fps }}"
+            --hook "${{ inputs.hook_text }}"
+            --voice "${{ inputs.voice }}"
+            --media "${{ inputs.media_source }}"
+            --channel-logo "${{ inputs.channel_logo }}"
+            --channel-logo-pos "${{ inputs.channel_logo_pos }}"
+            --topic-logo "${{ inputs.topic_logo }}"
+            --topic-logo-pos "${{ inputs.topic_logo_pos }}"
+            --thumb-headline "${{ inputs.thumb_headline }}"
+            --thumb-highlight "${{ inputs.thumb_highlight }}"
+          )
+          if [ "${{ inputs.subtitles }}" = "true" ]; then ARGS+=(--subtitles); fi
+          if [ "${{ inputs.music }}" = "false" ]; then ARGS+=(--no-music); fi
+          if [ "${{ inputs.thumbnail }}" = "false" ]; then ARGS+=(--no-thumbnail); fi
+
+          python "${ARGS[@]}"
+
+      - name: Upload Rendered Video, Short & Thumbnail Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.episode_id }}-outputs
+          path: |
+            episodes/${{ inputs.episode_id }}/script.txt
+            episodes/${{ inputs.episode_id }}/video.yaml
+            episodes/${{ inputs.episode_id }}/build/episode.mp4
+            episodes/${{ inputs.episode_id }}/build/short.mp4
+            episodes/${{ inputs.episode_id }}/build/thumbnail.png
+          retention-days: 14

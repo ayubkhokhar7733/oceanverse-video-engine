@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Oceanverse Studio — Cloud Video Engine</title>
+<style>
+  :root {
+    --bg: #07131c;
+    --panel: #0d1f2d;
+    --border: #1b384d;
+    --accent: #1ca3b5;
+    --danger: #e04332;
+    --text: #eef5f8;
+    --muted: #8ea9bc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #0e2c3f 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .hidden { display: none !important; }
+
+  /* PIN Lock Screen */
+  #pinScreen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .pin-card {
+    width: 100%;
+    max-width: 390px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 36px 30px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .pin-card h1 { font-size: 24px; margin-bottom: 8px; }
+  .pin-card p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .pin-input {
+    width: 100%;
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #061018;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #1ca3b5, #12778c);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: transform 0.12s, opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.98); }
+  .btn-danger { background: linear-gradient(135deg, #e04332, #b82d20); }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-full { width: 100%; }
+
+  /* Main Dashboard */
+  #app { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 26px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-badge {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(135deg, #1ca3b5, #0e5470);
+    border: 2px solid #f4ede0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px;
+  }
+  .brand h1 { font-size: 22px; }
+  .brand span { color: var(--muted); font-size: 13px; }
+
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #66cbe6;
+    margin-bottom: 16px;
+  }
+  .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+  .tab {
+    flex: 1; padding: 11px; border-radius: 10px;
+    border: 1px solid var(--border); background: #081621;
+    color: var(--muted); font-weight: 700; cursor: pointer; text-align: center;
+  }
+  .tab.active {
+    background: rgba(28, 163, 181, 0.18);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%;
+    background: #061018;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: #fff;
+    padding: 11px 13px;
+    font-size: 14px;
+    font-family: inherit;
+    margin-bottom: 14px;
+  }
+  textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: #081621;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .toggle-row span { font-size: 14px; font-weight: 600; }
+  .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+
+  .status-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #061018;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .run-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: #081621;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .run-item a { color: #66cbe6; text-decoration: none; font-weight: 700; }
+  .pill {
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase;
+  }
+  .pill.completed { background: rgba(46,204,113,0.18); color: #2ecc71; }
+  .pill.in_progress, .pill.queued { background: rgba(241,196,15,0.18); color: #f1c40f; }
+  .pill.failure { background: rgba(231,76,60,0.18); color: #e74c3c; }
+  .muted-note { font-size: 12px; color: var(--muted); margin-top: -8px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<!-- PIN LOCK SCREEN -->
+<section id="pinScreen">
+  <div class="pin-card">
+    <div class="brand-badge" style="margin:0 auto 14px;">OV</div>
+    <h1>Oceanverse Studio</h1>
+    <p>Enter your studio PIN to access the cloud video generator.</p>
+    <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
+    <button id="pinBtn" class="btn btn-full">Unlock Dashboard</button>
+    <p id="pinErr" style="color:#ff6b5e;margin-top:12px;margin-bottom:0;min-height:18px;"></p>
+  </div>
+</section>
+
+<!-- MAIN DASHBOARD -->
+<main id="app" class="hidden">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">OV</div>
+      <div>
+        <h1>Oceanverse Cloud Studio</h1>
+        <span>GitHub Actions Paper-Cutout Video &amp; Thumbnail Engine</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button id="refreshRunsBtn" class="btn btn-ghost">↻ Refresh Runs</button>
+      <button id="lockBtn" class="btn btn-ghost">🔒 Lock</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT COLUMN: SCRIPT & CONTENT -->
+    <div>
+      <div class="card">
+        <h2>1. Script Source</h2>
+        <div class="tabs">
+          <button class="tab active" data-mode="generate">✨ Generate with Groq AI</button>
+          <button class="tab" data-mode="script">📝 Already-Built Script</button>
+        </div>
+
+        <div id="modeGenerate">
+          <label>Video Topic</label>
+          <input id="topicInput" type="text" value="What Lives At The Bottom Of The Mariana Trench?" placeholder="e.g. Why Orcas Never Attack Humans" />
+          <div class="row">
+            <div>
+              <label>Target Length (minutes)</label>
+              <input id="durationInput" type="number" step="0.5" min="0.5" max="25" value="0.5" />
+            </div>
+            <div>
+              <label>Language</label>
+              <select id="langSelect">
+                <option value="English">English</option>
+                <option value="French">French (Français)</option>
+                <option value="Spanish">Spanish (Español)</option>
+                <option value="Urdu">Urdu</option>
+              </select>
+            </div>
+          </div>
+          <p class="muted-note">Groq generates ~145 words/minute automatically matched to your target duration.</p>
+        </div>
+
+        <div id="modeScript" class="hidden">
+          <label>Paste Your Script / Transcript</label>
+          <textarea id="scriptTextarea" placeholder="Paste your own script here... The video duration will automatically match your script length."></textarea>
+          <p id="wordEstimate" class="muted-note">0 words (~0.0 min estimated)</p>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Episode Folder ID</label>
+            <input id="episodeIdInput" type="text" value="ep_cloud_01" />
+          </div>
+          <div>
+            <label>Video Title</label>
+            <input id="titleInput" type="text" value="What Lives At 11,000 Meters?" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Branding, Logos &amp; Subtitles</h2>
+        <div class="toggle-row">
+          <span>Channel Logo Badge</span>
+          <input id="channelLogoToggle" type="checkbox" checked />
+        </div>
+        <div class="row">
+          <div>
+            <label>Channel Logo Text</label>
+            <input id="channelLogoText" type="text" value="OCEANVERSE" />
+          </div>
+          <div>
+            <label>Channel Logo Position</label>
+            <select id="channelLogoPos">
+              <option value="top-left">Top Left</option>
+              <option value="top-right">Top Right</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <span>Auto Topic Logo Badge</span>
+          <input id="topicLogoToggle" type="checkbox" checked />
+        </div>
+        <div class="row">
+          <div>
+            <label>Topic Logo Text (leave blank for auto)</label>
+            <input id="topicLogoText" type="text" value="MARIANA TRENCH" />
+          </div>
+          <div>
+            <label>Topic Logo Position</label>
+            <select id="topicLogoPos">
+              <option value="top-right">Top Right</option>
+              <option value="top-left">Top Left</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <span>Standard Bottom Subtitles</span>
+          <input id="subtitlesToggle" type="checkbox" checked />
+        </div>
+        <div class="toggle-row">
+          <span>Copyright-Free Music &amp; SFX</span>
+          <input id="musicToggle" type="checkbox" checked />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. HTML/CSS Thumbnail Generator</h2>
+        <div class="toggle-row">
+          <span>Generate 1280×720 HTML/CSS Thumbnail</span>
+          <input id="thumbToggle" type="checkbox" checked />
+        </div>
+        <div class="row">
+          <div>
+            <label>Main Headline (White)</label>
+            <input id="thumbHeadline" type="text" value="11,000 METERS" />
+          </div>
+          <div>
+            <label>Highlight Line (Red)</label>
+            <input id="thumbHighlight" type="text" value="NO ESCAPE" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: RENDER OPTIONS & GITHUB ACTIONS -->
+    <div>
+      <div class="card">
+        <h2>4. Video &amp; Voice Options</h2>
+        <div class="row">
+          <div>
+            <label>Output Format</label>
+            <select id="formatSelect">
+              <option value="both">Both (16:9 + 9:16 Short)</option>
+              <option value="16:9">16:9 Full Video Only</option>
+              <option value="9:16">9:16 Short Only</option>
+            </select>
+          </div>
+          <div>
+            <label>FPS</label>
+            <select id="fpsSelect">
+              <option value="24">24 fps (Fast &amp; Smooth)</option>
+              <option value="30">30 fps</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Short Top Hook Banner</label>
+        <input id="hookInput" type="text" value="11,000 METERS DEEP" />
+
+        <div class="row">
+          <div>
+            <label>Narrator Voice</label>
+            <select id="voiceSelect">
+              <option value="en-US-ChristopherNeural">Christopher (EN Deep)</option>
+              <option value="en-US-AndrewNeural">Andrew (EN Natural)</option>
+              <option value="en-US-GuyNeural">Guy (EN Documentary)</option>
+              <option value="en-US-JennyNeural">Jenny (EN Female)</option>
+              <option value="fr-FR-HenriNeural">Henri (FR Documentary)</option>
+            </select>
+          </div>
+          <div>
+            <label>Stock / Image Source</label>
+            <select id="mediaSelect">
+              <option value="auto">Auto (Pexels→Pixabay→Wiki→CF)</option>
+              <option value="cloudflare">Cloudflare Flux AI</option>
+              <option value="pexels">Pexels Stock</option>
+              <option value="pixabay">Pixabay Stock</option>
+              <option value="wikimedia">Wikimedia Commons</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>5. GitHub Actions Cloud Render</h2>
+        <label>GitHub Repo (owner/repo)</label>
+        <input id="repoInput" type="text" value="ayubkhokhar7733/oceanverse-video-engine" />
+        <label>GitHub Personal Access Token (stored in your browser only)</label>
+        <input id="patInput" type="password" placeholder="ghp_... or github_pat_... (needs Actions: Write)" />
+        <button id="renderBtn" class="btn btn-danger btn-full">🚀 Render Video on GitHub Actions</button>
+        <div id="statusBox" class="status-box hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Cloud Renders</h2>
+        <div id="runsList"><p class="muted-note" style="margin:0;">Enter your GitHub Token and click Refresh Runs to see cloud renders and download MP4 artifacts.</p></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Default PIN: 2026 (SHA-256 hash so plain PIN is not shown in source)
+  const PIN_HASH = "e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8";
+  let activeMode = "generate";
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function unlockUI() {
+    document.getElementById("pinScreen").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    const savedRepo = localStorage.getItem("ov_repo");
+    const savedPat = localStorage.getItem("ov_pat");
+    if (savedRepo) document.getElementById("repoInput").value = savedRepo;
+    if (savedPat) {
+      document.getElementById("patInput").value = savedPat;
+      loadRuns();
+    }
+  }
+
+  if (sessionStorage.getItem("ov_unlocked") === "1") unlockUI();
+
+  async function tryUnlock() {
+    const pin = document.getElementById("pinInput").value.trim();
+    const h = await sha256(pin);
+    if (h === PIN_HASH) {
+      sessionStorage.setItem("ov_unlocked", "1");
+      unlockUI();
+    } else {
+      document.getElementById("pinErr").textContent = "Incorrect PIN. Try again.";
+    }
+  }
+  document.getElementById("pinBtn").onclick = tryUnlock;
+  document.getElementById("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+  document.getElementById("lockBtn").onclick = () => { sessionStorage.removeItem("ov_unlocked"); location.reload(); };
+
+  // Mode Tabs
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeMode = btn.dataset.mode;
+      document.getElementById("modeGenerate").classList.toggle("hidden", activeMode !== "generate");
+      document.getElementById("modeScript").classList.toggle("hidden", activeMode !== "script");
+    };
+  });
+
+  // Live word-count & duration estimator for pasted script
+  document.getElementById("scriptTextarea").addEventListener("input", e => {
+    const words = e.target.value.trim() ? e.target.value.trim().split(/\s+/).length : 0;
+    const mins = (words / 145).toFixed(1);
+    document.getElementById("wordEstimate").textContent = `${words} words (~${mins} min estimated)`;
+  });
+
+  function setStatus(msg) {
+    const box = document.getElementById("statusBox");
+    box.classList.remove("hidden");
+    box.textContent = msg;
+  }
+
+  async function loadRuns() {
+    const repo = document.getElementById("repoInput").value.trim();
+    const pat = document.getElementById("patInput").value.trim();
+    if (!repo || !pat) return;
+    localStorage.setItem("ov_repo", repo);
+    localStorage.setItem("ov_pat", pat);
+    const list = document.getElementById("runsList");
+    list.innerHTML = "<p class='muted-note' style='margin:0;'>Loading runs...</p>";
+    try {
+      const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/render-video.yml/runs?per_page=6`, {
+        headers: { Authorization: `Bearer ${pat}`, Accept: "application/vnd.github+json" }
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
+      if (!data.workflow_runs || !data.workflow_runs.length) {
+        list.innerHTML = "<p class='muted-note' style='margin:0;'>No cloud renders yet.</p>";
+        return;
+      }
+      list.innerHTML = data.workflow_runs.map(run => {
+        const st = run.conclusion || run.status;
+        return `<div class="run-item">
+          <div>
+            <strong>#${run.run_number}</strong> · ${new Date(run.created_at).toLocaleString()}<br/>
+            <span class="pill ${st}">${st}</span>
+          </div>
+          <a href="${run.html_url}" target="_blank">Open &amp; Download ↗</a>
+        </div>`;
+      }).join("");
+    } catch (err) {
+      list.innerHTML = `<p style="color:#ff6b5e;font-size:13px;">Could not load runs: ${err.message}</p>`;
+    }
+  }
+  document.getElementById("refreshRunsBtn").onclick = loadRuns;
+
+  document.getElementById("renderBtn").onclick = async () => {
+    const repo = document.getElementById("repoInput").value.trim();
+    const pat = document.getElementById("patInput").value.trim();
+    if (!repo || !pat) {
+      setStatus("Please enter your GitHub Repo and Personal Access Token first.");
+      return;
+    }
+    localStorage.setItem("ov_repo", repo);
+    localStorage.setItem("ov_pat", pat);
+
+    const inputs = {
+      mode: activeMode,
+      episode_id: document.getElementById("episodeIdInput").value.trim() || "ep_cloud_01",
+      title: document.getElementById("titleInput").value.trim() || "Deep Ocean",
+      topic: document.getElementById("topicInput").value.trim(),
+      duration_min: String(document.getElementById("durationInput").value || "0.5"),
+      language: document.getElementById("langSelect").value,
+      script_text: activeMode === "script" ? document.getElementById("scriptTextarea").value : "",
+      format: document.getElementById("formatSelect").value,
+      fps: document.getElementById("fpsSelect").value,
+      hook_text: document.getElementById("hookInput").value.trim(),
+      voice: document.getElementById("voiceSelect").value,
+      media_source: document.getElementById("mediaSelect").value,
+      channel_logo: document.getElementById("channelLogoToggle").checked ? document.getElementById("channelLogoText").value.trim() : "",
+      channel_logo_pos: document.getElementById("channelLogoPos").value,
+      topic_logo: document.getElementById("topicLogoToggle").checked ? document.getElementById("topicLogoText").value.trim() : "",
+      topic_logo_pos: document.getElementById("topicLogoPos").value,
+      subtitles: String(document.getElementById("subtitlesToggle").checked),
+      music: String(document.getElementById("musicToggle").checked),
+      thumbnail: String(document.getElementById("thumbToggle").checked),
+      thumb_headline: document.getElementById("thumbHeadline").value.trim(),
+      thumb_highlight: document.getElementById("thumbHighlight").value.trim(),
+    };
+
+    setStatus("Dispatching cloud render to GitHub Actions...");
+    try {
+      const resp = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/render-video.yml/dispatches`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${pat}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ ref: "main", inputs })
+      });
+      if (resp.status === 204) {
+        setStatus("✅ Cloud render started on GitHub Actions!\nClick 'Refresh Runs' in ~10 seconds to open the live job and download episode.mp4, short.mp4, and thumbnail.png.");
+        setTimeout(loadRuns, 5000);
+      } else {
+        const txt = await resp.text();
+        setStatus(`❌ GitHub API error (${resp.status}):\n${txt}`);
+      }
+    } catch (err) {
+      setStatus(`❌ Request failed: ${err.message}`);
+    }
+  };
+</script>
+</body>
+</html>

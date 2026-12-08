@@ -1,0 +1,41 @@
+title: "Why The Ocean's Deadliest Predator Never Hunts Us (Paper-Cutout Demo)"
+scenes:
+  - id: s001
+    template: ocean_surface
+    headline: "THE OPEN SEA"
+    narration: "Imagine falling into the open ocean. No armor, no speed, nothing to defend yourself."
+  - id: s002
+    template: photo_frame
+    query: "killer whale orca underwater"
+    caption: "ORCINUS ORCA · APEX PREDATOR"
+    sticker: "shark_ban"
+    tilt_deg: -1.8
+    narration: "Then you see it. The deadliest predator in the sea, the one that hunts great white sharks, swimming straight toward you."
+  - id: s003
+    template: comparison
+    title: "PREDATOR SIZE COMPARISON"
+    narration: "An adult orca can reach nine meters long, dwarfing a human swimmer and even outsizing most great white sharks."
+    items:
+      - label: "Human"
+        value: 1.8
+        display: "1.8 m"
+        color: "#E04332"
+      - label: "Great White Shark"
+        value: 6.0
+        display: "6.0 m"
+        color: "#5B95B0"
+      - label: "Orca"
+        value: 9.0
+        display: "9.0 m"
+        color: "#22A6C4"
+      - label: "Sperm Whale"
+        value: 18.0
+        display: "18.0 m"
+        color: "#F2B830"
+  - id: s004
+    template: depth_meter
+    start_depth_m: 0
+    end_depth_m: 1087
+    label: "MIDNIGHT ZONE"
+    subtitle: "MAX RECORDED ORCA DIVE: 1,087 METERS"
+    narration: "They can dive more than a thousand meters into total darkness—yet in the wild, there is not a single confirmed fatal attack on a human."

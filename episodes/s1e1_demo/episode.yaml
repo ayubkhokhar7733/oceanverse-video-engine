@@ -1,0 +1,102 @@
+id: s1e1_demo
+title: "Grid Collapse: 14 Days Trapped On The 14th Floor (Demo)"
+description: |
+  You live on the 14th floor. At 10:15 PM, the entire city goes dark—and the emergency alert tells everyone not to open their doors.
+
+  Along the way: why upper floors lose tap water first, how long a closed freezer stays safe, and how to ration supplies when the grid doesn't come back.
+
+  Part 2 is coming.
+tags:
+  - survival
+  - blackout
+  - apocalypse
+sources:
+  - "CDC — Creating and Storing an Emergency Water Supply (1 gallon per person per day)"
+  - "USDA FSIS — Keeping Food Safe During an Emergency (full closed freezer holds ~48 hours)"
+thumbnail:
+  headline: "14 DAYS"
+  badge_text: "FLOOR 14 · NO POWER"
+  badge_color: "#D93829"
+  background_image: "panels/b002.png"
+reels:
+  - name: "reel_01_hook"
+    start_beat: "b001"
+    end_beat: "b004"
+    hook_text: "PART 1 — FULL EPISODE ON YOUTUBE"
+chapters:
+  - title: "Day 0: The Blackout"
+    beats:
+      - id: b001
+        kind: day_card
+        day_label: "DAY 0"
+        subtitle: "10:15 PM · THE ALERT"
+        duration_sec: 1.5
+      - id: b002
+        kind: panel
+        narration: "You live on the fourteenth floor. Until tonight, the broken elevator was the worst thing about your apartment."
+        prompt: "Minimalist stick-figure survivor in a brick-red hoodie standing by a tall apartment window at night looking down at a darkened city skyline with distant fires and stopped traffic, warm desk lamp behind them"
+        characters: [protagonist]
+      - id: b003
+        kind: panel
+        narration: "At ten fifteen, every phone in the building screams at once. Stay inside. Lock your doors. Do not go down to the street."
+        prompt: "Close-up over-the-shoulder view of stick-figure survivor in brick-red hoodie holding a glowing smartphone showing a red emergency alert triangle in a dark living room"
+        characters: [protagonist]
+  - title: "Day 1: The Water Math"
+    beats:
+      - id: b004
+        kind: panel
+        narration: "First problem: water. High-rise towers pump water up with electricity. When the grid fails, the top floors go dry first."
+        prompt: "Stick-figure survivor in brick-red hoodie rapidly filling a bathtub, metal pots, and plastic bottles from a running bathroom tap under dim flashlight glow"
+        characters: [protagonist]
+      - id: b005
+        kind: supply_card
+        supply_title: "SUPPLIES · DAY 1"
+        narration: "You fill the bathtub and every bottle you own. One person needs a gallon a day. You just bought yourself five weeks."
+        supplies:
+          - label: "Water"
+            value: "35 gal"
+            icon: water
+            total_icons: 10
+            remaining_icons: 10
+          - label: "Food, rationed"
+            value: "20 days"
+            icon: food
+            total_icons: 10
+            remaining_icons: 10
+          - label: "Battery bank"
+            value: "100%"
+            icon: power
+            total_icons: 10
+            remaining_icons: 10
+  - title: "Day 3: The Stairwell"
+    beats:
+      - id: b006
+        kind: day_card
+        day_label: "DAY 3"
+        subtitle: "THE TAPS STOP"
+        duration_sec: 1.5
+      - id: b007
+        kind: supply_card
+        supply_title: "SUPPLIES · DAY 3"
+        narration: "By day three, the freezer is warming up and the power bank is already half empty. From now on, everything is a number."
+        supplies:
+          - label: "Water"
+            value: "31 gal"
+            icon: water
+            total_icons: 10
+            remaining_icons: 9
+          - label: "Food, rationed"
+            value: "17 days"
+            icon: food
+            total_icons: 10
+            remaining_icons: 8
+          - label: "Battery bank"
+            value: "50%"
+            icon: power
+            total_icons: 10
+            remaining_icons: 5
+      - id: b008
+        kind: panel
+        narration: "Then you hear heavy footsteps climbing the concrete stairwell. Slow. Steady. And they just stopped outside your door."
+        prompt: "Tense 2D comic panel of stick-figure survivor in brick-red hoodie frozen inside a dark apartment staring at the deadbolted front door barricaded with a heavy couch, eerie shadow under the door gap"
+        characters: [protagonist]

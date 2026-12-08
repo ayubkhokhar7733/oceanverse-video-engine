@@ -1,0 +1,73 @@
+# Channel-wide visual identity, cast, and provider settings.
+# Edit this once to define your original channel brand.
+
+channel:
+  name: "Hoodie Survives"
+  tagline: "The world ends. You don't."
+  watermark_path: "assets/watermark.png"   # Auto-generated if missing
+  watermark_color: "#1CA3B5"               # Teal circle badge
+  watermark_label: "HS"
+
+video:
+  width: 1920
+  height: 1080
+  fps: 30
+  default_beat_gap_sec: 0.18               # Crisp pause between narration beats
+  day_card_duration_sec: 1.6               # Black DAY X transition card length
+  supply_card_min_sec: 3.2                 # Minimum hold for Supply HUD cards
+  ambient_audio_path: ""                   # Optional loopable ambience mp3/wav
+  ambient_volume: 0.12                     # Subtle background bed (-18 dB)
+  burn_subtitles: false                    # Beanie Survives uses clean 16:9 (YouTube CC)
+
+# Visual style lock prepended to every AI image prompt
+visual_style:
+  base_prompt: >
+    Clean 2D hand-inked comic illustration, bold crisp black ink outlines,
+    muted desaturated apocalyptic color palette with warm tungsten indoor light
+    or cold overcast urban shadows, flat cel-shaded comic coloring, cinematic
+    16:9 widescreen framing, no text, no speech bubbles, no watermarks.
+  character_style: >
+    Minimalist stick-figure survivors with simple white round/oval heads,
+    black stick limbs, tiny dot eyes and minimal expressive eyebrows/mouths.
+    Infected/zombies have muted olive-grey skin and slumped postures.
+
+# Recurring cast — pass their reference images in assets/references/ for consistency
+characters:
+  protagonist:
+    name: "Red"
+    description: "Stick-figure survivor with white circular head, dot eyes, wearing a signature brick-red hoodie and dark grey backpack"
+    reference_image: "assets/references/protagonist.png"
+  neighbor:
+    name: "Martha"
+    description: "Older stick-figure survivor with white bob hair, round teal glasses, and a knit cardigan"
+    reference_image: "assets/references/neighbor.png"
+
+# Pluggable providers
+providers:
+  # Options: "edge" (free, zero API key), "groq" (orpheus-v1-english), "gemini" (gemini-3.8-flash-tts), "elevenlabs"
+  tts:
+    provider: "edge"
+    edge_voice: "en-US-ChristopherNeural"  # Calm, deadpan male narrator
+    edge_rate: "-2%"
+    groq_model: "canopylabs/orpheus-v1-english"
+    groq_voice: "troy"
+    gemini_model: "gemini-3.8-flash-tts"
+    gemini_voice: "Charon"
+    gemini_style: "calm, deadpan, tense documentary survivor narration, measured pace"
+    elevenlabs_model: "eleven_multilingual_v2"
+
+  # Options: "cloudflare" (free Flux Schnell), "gemini" (gemini-nano-banana-2.1), "manual" (local PNGs / placeholders)
+  image:
+    provider: "cloudflare"
+    cloudflare_model: "@cf/black-forest-labs/flux-1-schnell"
+    cloudflare_steps: 6
+    pollinations_model: "flux"
+    gemini_model: "gemini-nano-banana-2.1"
+    aspect_ratio: "16:9"
+    image_size: "1K"
+
+  # Options: "groq" (openai/gpt-oss-120b), "gemini" (gemini-3.8-flash), "rules" (offline)
+  planner:
+    provider: "groq"
+    groq_model: "openai/gpt-oss-120b"
+    gemini_model: "gemini-3.8-flash"

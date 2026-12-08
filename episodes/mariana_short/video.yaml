@@ -1,0 +1,59 @@
+title: What Lives At 11,000 Meters?
+scenes:
+- id: s001
+  template: title_card
+  title: 'Mariana Trench: The Deepest Abyss'
+  subtitle: Exploring extreme pressure and life
+  narration: Welcome to the Mariana Trench documentary.
+- id: s002
+  template: depth_meter
+  start_depth_m: 0
+  end_depth_m: 11000
+  label: Depth
+  subtitle: 11 km
+  narration: At the bottom of the Mariana Trench, nearly eleven thousand meters below the surface, the
+    ocean crushes everything.
+- id: s003
+  template: comparison
+  title: Pressure Comparison
+  items:
+  - label: Sea level
+    value: 1
+    display: 1×
+    color: '#4CAF50'
+  - label: Trench pressure
+    value: 1000
+    display: 1000×
+    color: '#2196F3'
+  - label: 50 jumbo jets
+    value: 50
+    display: 50 jets
+    color: '#FF9800'
+  narration: The water pressure down here is over one thousand times stronger than at sea level—like balancing
+    fifty jumbo jets on your chest.
+- id: s004
+  template: comparison
+  title: Depth Limits
+  items:
+  - label: Human diver
+    value: 300
+    display: 300 m
+    color: '#8BC34A'
+  - label: Nuclear submarine
+    value: 900
+    display: 900 m
+    color: '#03A9F4'
+  - label: Mariana Trench
+    value: 11000
+    display: 11 km
+    color: '#F44336'
+  narration: A human diver stops around three hundred meters, a nuclear submarine around nine hundred,
+    yet the trench drops almost eleven kilometers straight down.
+- id: s005
+  template: photo_frame
+  query: deep sea hydrothermal vent snailfish amphipod
+  caption: Alien life at hydrothermal vents
+  sticker: warning
+  tilt_deg: 1.2
+  narration: Even in total darkness and freezing water, alien life thrives around boiling volcanic vents,
+    including translucent snailfish and giant deep‑sea amphipods.
