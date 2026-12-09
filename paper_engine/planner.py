@@ -11,6 +11,10 @@ import yaml
 from dotenv import load_dotenv
 
 _VALID_TEMPLATES = [
+    "swimmer_badges",
+    "scale_diagram",
+    "prey_grid",
+    "visual_equation",
     "ocean_surface",
     "deep_water",
     "underwater_cliff",
@@ -55,8 +59,12 @@ def _plan_chunk_with_groq(
     prompt = (
         "You are the motion-graphics director for a French/international Oceanverse-style 2D paper-cutout documentary.\n"
         f"CRITICAL LANGUAGE RULE: ALL on-screen text (headline, label, tag, title, subtitle, caption, items) MUST be written in {language} (matching the narration). ONLY 'query' (for stock photo search) should be in English.\n"
-        "CRITICAL VARIETY RULE: NEVER use the same 'template' twice in a row. Rotate frequently across ALL templates below:\n"
-        "1. 'ocean_surface': split-horizon paper ocean (fields: headline [short 2-4 words in narration language], surface_prop ['none'|'boat'|'surfer'], underwater_prop ['none'|'orca'|'shark'])\n"
+        "CRITICAL VARIETY RULE: NEVER use the same 'template' twice in a row. Match each beat's narration visually using these 14 templates:\n"
+        "1. 'swimmer_badges': floating human swimmer + 2-3 circular cream badges popping above (fields: badges: subset of ['no_shell','low_speed','warning','sonar','brain'])\n"
+        "2. 'scale_diagram': dashed measurement rulers comparing a giant marine animal vs a school bus (fields: giant ['whale'|'orca'|'shark'|'squid'], top_label, bottom_label)\n"
+        "3. 'prey_grid': 2x5 torn-paper grid of 9 ocean prey + 1 highlighted cream human card (fields: highlight_label)\n"
+        "4. 'visual_equation': orca facing human ≈ seal visual math (fields: symbol ['≈'|'>'|'≠'])\n"
+        "5. 'ocean_surface': split-horizon paper ocean (fields: headline [short 2-4 words in narration language])\n"
         "2. 'deep_water': deep teal water + sunbeams + swimming animal + torn-paper keyword tag (fields: creature ['orca'|'shark'|'whale'|'squid'|'diver'], tag [2-3 words in narration language])\n"
         "3. 'underwater_cliff': textured paper underwater cliff + swaying kelp + swimming predator (fields: creature ['orca'|'shark'|'squid'], tag [2-3 words in narration language])\n"
         "4. 'roadmap': 5 numbered paper cards + wide banner (fields: active_index [1..5], banner [e.g. 'Raison 1 • ...' in narration language], cards [5 short 2-word labels in narration language])\n"

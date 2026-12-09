@@ -250,7 +250,46 @@ _MEDALLION_ICONS: dict[str, str] = {
     "brain": '<svg viewBox="0 0 80 80" width="74" height="74"><circle cx="32" cy="36" r="18" fill="#E88B9C"/><circle cx="48" cy="36" r="18" fill="#E88B9C"/><circle cx="36" cy="50" r="14" fill="#E88B9C"/><circle cx="46" cy="50" r="14" fill="#E88B9C"/></svg>',
     "sonar": '<svg viewBox="0 0 80 80" width="74" height="74"><circle cx="22" cy="40" r="8" fill="#14232E"/><path d="M36,24 A22,22 0 0,1 36,56 M48,14 A34,34 0 0,1 48,66" fill="none" stroke="#1CA3B5" stroke-width="6" stroke-linecap="round"/></svg>',
     "warning": '<svg viewBox="0 0 80 80" width="74" height="74"><polygon points="40,12 70,66 10,66" fill="#F2B830" stroke="#1E1E20" stroke-width="4"/><rect x="37" y="30" width="6" height="18" fill="#1E1E20"/><circle cx="40" cy="56" r="4" fill="#1E1E20"/></svg>',
+    "no_shell": '<svg viewBox="0 0 80 80" width="74" height="74"><path d="M14,52 C18,26 62,26 66,52 Z" fill="#6C9A52" stroke="#3B5C2B" stroke-width="4"/><line x1="14" y1="14" x2="66" y2="66" stroke="#E04332" stroke-width="8" stroke-linecap="round"/></svg>',
+    "low_speed": '<svg viewBox="0 0 80 80" width="74" height="74"><path d="M14,54 A28,28 0 0,1 66,54" fill="none" stroke="#2A9BB0" stroke-width="8" stroke-linecap="round"/><path d="M52,32 A28,28 0 0,1 66,54" fill="none" stroke="#E04332" stroke-width="8" stroke-linecap="round"/><line x1="40" y1="54" x2="22" y2="46" stroke="#14232E" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="54" r="5" fill="#14232E"/></svg>',
 }
+
+_HUMAN_SVG = """
+<svg viewBox="0 0 120 220" width="130" height="238">
+  <circle cx="60" cy="34" r="22" fill="#E8B896"/>
+  <path d="M38,28 C40,10 80,10 82,28 Z" fill="#3B2518"/>
+  <circle cx="52" cy="34" r="3" fill="#111"/><circle cx="68" cy="34" r="3" fill="#111"/>
+  <rect x="38" y="60" width="44" height="62" rx="10" fill="#E85A34"/>
+  <path d="M38,68 L14,108 L26,116 L44,82 Z" fill="#E8B896"/>
+  <path d="M82,68 L106,108 L94,116 L76,82 Z" fill="#E8B896"/>
+  <rect x="40" y="120" width="40" height="36" rx="6" fill="#1C3147"/>
+  <rect x="42" y="154" width="14" height="46" rx="7" fill="#E8B896"/>
+  <rect x="64" y="154" width="14" height="46" rx="7" fill="#E8B896"/>
+</svg>
+"""
+
+_BUS_SVG = """
+<svg viewBox="0 0 320 130" width="380" height="154">
+  <rect x="14" y="18" width="292" height="84" rx="14" fill="#F2B830"/>
+  <rect x="14" y="76" width="292" height="16" fill="#D99B1E"/>
+  <rect x="30" y="30" width="32" height="32" rx="4" fill="#BCE3F0"/>
+  <rect x="70" y="30" width="32" height="32" rx="4" fill="#BCE3F0"/>
+  <rect x="110" y="30" width="32" height="32" rx="4" fill="#BCE3F0"/>
+  <rect x="150" y="30" width="32" height="32" rx="4" fill="#BCE3F0"/>
+  <rect x="190" y="30" width="32" height="32" rx="4" fill="#BCE3F0"/>
+  <rect x="230" y="30" width="32" height="32" rx="4" fill="#BCE3F0"/>
+  <rect x="270" y="30" width="28" height="44" rx="4" fill="#BCE3F0"/>
+  <circle cx="76" cy="104" r="18" fill="#1E242B"/><circle cx="76" cy="104" r="8" fill="#7D8A96"/>
+  <circle cx="244" cy="104" r="18" fill="#1E242B"/><circle cx="244" cy="104" r="8" fill="#7D8A96"/>
+</svg>
+"""
+
+_SEAL_SVG = """
+<svg viewBox="0 0 180 90" width="190" height="95">
+  <path d="M16,52 C34,26 102,24 146,44 L172,34 L164,52 L174,66 L142,58 C100,72 38,70 16,52 Z" fill="#6F7478"/>
+  <circle cx="38" cy="46" r="3.5" fill="#111"/>
+</svg>
+"""
 
 
 def build_scene_html(
@@ -261,6 +300,131 @@ def build_scene_html(
     """Render an Oceanverse-style animated HTML/CSS/SVG paper-cutout scene."""
     tpl = (scene.get("template") or "photo_frame").lower()
     overlays = _build_overlays_html(options, scene.get("narration", ""))
+
+    if tpl == "swimmer_badges":
+        badges = (scene.get("badges") or ["no_shell", "low_speed"])[:3]
+        b_positions = [(540, 220), (890, 110), (1220, 220)]
+        b_html = ""
+        for idx, bkey in enumerate(badges):
+            ico = _MEDALLION_ICONS.get(str(bkey).lower(), _MEDALLION_ICONS["warning"])
+            bx, by = b_positions[idx % len(b_positions)]
+            b_html += f"""
+            <div class="sbadge" data-idx="{idx}" style="position:absolute;left:{bx}px;top:{by}px;width:168px;height:168px;border-radius:50%;background:#F4EDE0;border:6px solid #E2D7C3;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 34px rgba(0,0,0,0.45);">
+              {ico}
+            </div>
+            """
+        body = f"""
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,#1A7A91 0%,#0E516B 55%,#062A3C 100%);"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(112deg,rgba(190,240,255,0.14) 0%,transparent 32%,rgba(190,240,255,0.10) 54%,transparent 76%);"></div>
+        <div id="swimmer" style="position:absolute;left:895px;top:370px;filter:drop-shadow(0 20px 26px rgba(0,0,0,0.4));">{_HUMAN_SVG}</div>
+        {b_html}
+        """
+        script = """
+        window.__setTime = function(t, dur) {
+          document.getElementById('swimmer').style.transform = `translateY(${Math.sin(t * 2.2) * 16}px) rotate(${Math.cos(t * 1.6) * 3}deg)`;
+          document.querySelectorAll('.sbadge').forEach(el => {
+            const idx = parseInt(el.dataset.idx, 10);
+            const e = easeOutBack(clamp((t - idx * 0.35) / 0.5, 0, 1));
+            el.style.opacity = clamp((t - idx * 0.3) / 0.25, 0, 1);
+            el.style.transform = `scale(${0.4 + 0.6 * e})`;
+          });
+        };
+        """
+        return _base_html(body, script, overlays=overlays)
+
+    if tpl == "scale_diagram":
+        giant = (scene.get("giant") or "whale").lower()
+        giant_svg = _CREATURES.get(giant, _CREATURES["whale"])
+        top_label = html.escape(scene.get("top_label", "18 MÈTRES"))
+        bot_label = html.escape(scene.get("bottom_label", "AUTOBUS · 12 MÈTRES"))
+        body = f"""
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,#166D86 0%,#0B435A 55%,#052232 100%);"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(112deg,rgba(190,240,255,0.12) 0%,transparent 34%,rgba(190,240,255,0.09) 58%,transparent 80%);"></div>
+        <!-- Top dashed ruler -->
+        <div style="position:absolute;left:500px;top:160px;width:920px;display:flex;flex-direction:column;align-items:center;">
+          <div style="color:#F4EDE0;font-size:32px;font-weight:900;letter-spacing:2px;margin-bottom:10px;">{top_label}</div>
+          <div style="width:100%;height:0;border-top:5px dashed #F4EDE0;position:relative;">
+            <div style="position:absolute;left:0;top:-16px;width:5px;height:28px;background:#F4EDE0;"></div>
+            <div style="position:absolute;right:0;top:-16px;width:5px;height:28px;background:#F4EDE0;"></div>
+          </div>
+        </div>
+        <div id="giant" style="position:absolute;left:670px;top:250px;filter:drop-shadow(0 24px 36px rgba(0,0,0,0.48));transform:scale(1.45);">{giant_svg}</div>
+        <!-- Bottom bus + ruler -->
+        <div id="refObj" style="position:absolute;left:770px;top:635px;filter:drop-shadow(0 18px 28px rgba(0,0,0,0.48));">{_BUS_SVG}</div>
+        <div style="position:absolute;left:770px;top:810px;width:380px;display:flex;flex-direction:column;align-items:center;">
+          <div style="width:100%;height:0;border-top:5px dashed #F4EDE0;position:relative;">
+            <div style="position:absolute;left:0;top:-14px;width:5px;height:24px;background:#F4EDE0;"></div>
+            <div style="position:absolute;right:0;top:-14px;width:5px;height:24px;background:#F4EDE0;"></div>
+          </div>
+          <div style="color:#F5C25C;font-size:28px;font-weight:900;letter-spacing:2px;margin-top:12px;">{bot_label}</div>
+        </div>
+        """
+        script = """
+        window.__setTime = function(t, dur) {
+          const e = easeOutCubic(clamp(t / 0.7, 0, 1));
+          document.getElementById('giant').style.transform = `translateX(${(1 - e) * -120}px) scale(1.45)`;
+          document.getElementById('refObj').style.transform = `translateY(${(1 - e) * 60}px)`;
+        };
+        """
+        return _base_html(body, script, overlays=overlays)
+
+    if tpl == "prey_grid":
+        highlight_lbl = html.escape(scene.get("highlight_label", "HUMAIN"))
+        prey_labels = ["PHOQUE", "MANCHOT", "REQUIN", "DAUPHIN", "BALEINE", "CALMAR", "TORTUE", "POISSON", "OISEAU"]
+        cards_html = ""
+        for idx, pl in enumerate(prey_labels):
+            cards_html += f"""
+            <div class="pcard" data-idx="{idx}" style="position:relative;width:255px;height:245px;background:#8A98A0;box-shadow:0 16px 30px rgba(0,0,0,0.42);display:flex;flex-direction:column;align-items:center;justify-content:center;clip-path:polygon(1% 2%,15% 0%,38% 2%,62% 0%,86% 2%,99% 0%,100% 24%,98% 58%,100% 96%,82% 100%,48% 98%,14% 100%,0% 97%,2% 54%,0% 18%);">
+              <div style="position:absolute;top:0;right:0;width:0;height:0;border-top:52px solid #9E382A;border-left:52px solid transparent;"></div>
+              <div style="font-size:26px;font-weight:900;color:#1D2A33;letter-spacing:1.5px;">{pl}</div>
+            </div>
+            """
+        cards_html += f"""
+        <div id="heroCard" style="position:relative;width:265px;height:255px;background:#F4EDE0;border:7px dashed #F2C94C;box-shadow:0 24px 44px rgba(0,0,0,0.58);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;">
+          <div style="transform:scale(0.58);margin-top:-10px;">{_HUMAN_SVG}</div>
+          <div style="font-size:24px;font-weight:900;color:#E04332;margin-top:-36px;letter-spacing:1.5px;">{highlight_lbl}</div>
+        </div>
+        """
+        body = f"""
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,#166C84 0%,#0B4158 60%,#052130 100%);"></div>
+        <div style="position:absolute;left:220px;right:220px;top:175px;display:grid;grid-template-columns:repeat(5,1fr);gap:34px;align-items:center;justify-items:center;">
+          {cards_html}
+        </div>
+        """
+        script = """
+        window.__setTime = function(t, dur) {
+          document.querySelectorAll('.pcard').forEach(el => {
+            const idx = parseInt(el.dataset.idx, 10);
+            const e = easeOutBack(clamp((t - idx * 0.06) / 0.4, 0, 1));
+            el.style.opacity = clamp((t - idx * 0.05) / 0.2, 0, 1);
+            el.style.transform = `scale(${0.7 + 0.3 * e})`;
+          });
+          const hc = document.getElementById('heroCard');
+          const he = easeOutBack(clamp((t - 0.65) / 0.5, 0, 1));
+          hc.style.transform = `scale(${0.8 + 0.26 * he})`;
+        };
+        """
+        return _base_html(body, script, overlays=overlays)
+
+    if tpl == "visual_equation":
+        symbol = html.escape(scene.get("symbol", "≈"))
+        body = f"""
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,#18738C 0%,#0C4860 58%,#052434 100%);"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(112deg,rgba(190,240,255,0.14) 0%,transparent 35%,rgba(190,240,255,0.10) 58%,transparent 80%);"></div>
+        <div id="leftPred" style="position:absolute;left:260px;top:360px;filter:drop-shadow(0 22px 32px rgba(0,0,0,0.48));">{_CREATURES['orca']}</div>
+        <div id="midHuman" style="position:absolute;left:980px;top:375px;filter:drop-shadow(0 18px 24px rgba(0,0,0,0.45));">{_HUMAN_SVG}</div>
+        <div id="eqSym" style="position:absolute;left:1150px;top:430px;font-size:120px;font-weight:900;color:#F4EDE0;text-shadow:0 10px 22px rgba(0,0,0,0.5);">{symbol}</div>
+        <div id="rightPrey" style="position:absolute;left:1280px;top:445px;filter:drop-shadow(0 18px 26px rgba(0,0,0,0.45));">{_SEAL_SVG}</div>
+        """
+        script = """
+        window.__setTime = function(t, dur) {
+          const e = easeOutBack(clamp(t / 0.7, 0, 1));
+          document.getElementById('leftPred').style.transform = `translateX(${(1 - e) * -140}px) translateY(${Math.sin(t * 2) * 10}px)`;
+          document.getElementById('midHuman').style.transform = `translateY(${Math.cos(t * 2) * 12}px)`;
+          document.getElementById('rightPrey').style.transform = `translateX(${(1 - e) * 100}px) translateY(${Math.sin(t * 2.2) * 10}px)`;
+        };
+        """
+        return _base_html(body, script, overlays=overlays)
 
     if tpl == "deep_water":
         creature_svg = _CREATURES.get((scene.get("creature") or "orca").lower(), _CREATURES["orca"])
