@@ -139,12 +139,12 @@ def _build_overlays_html(options: dict[str, Any] | None, narration: str = "") ->
         </div>
         """)
 
-    # 3. Standard bottom subtitles (clean translucent pill + bold white text)
+    # 3. Standard bottom subtitles (clean 1-2 line translucent pill + bold white text)
     if opts.get("subtitles_enabled") and narration.strip():
         safe_sub = html.escape(narration.strip())
         parts.append(f"""
-        <div style="position:absolute;left:140px;right:140px;bottom:48px;z-index:50;display:flex;justify-content:center;">
-          <div style="background:rgba(8,12,18,0.82);color:#FFFFFF;font-size:38px;font-weight:800;line-height:1.32;text-align:center;padding:18px 34px;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,0.55);text-shadow:0 3px 6px rgba(0,0,0,0.85);max-width:1600px;">
+        <div style="position:absolute;left:180px;right:180px;bottom:42px;z-index:50;display:flex;justify-content:center;">
+          <div style="background:rgba(6,12,18,0.84);color:#FFFFFF;font-size:34px;font-weight:800;line-height:1.28;text-align:center;padding:14px 28px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,0.55);text-shadow:0 2px 5px rgba(0,0,0,0.85);max-width:1480px;">
             {safe_sub}
           </div>
         </div>
@@ -198,6 +198,61 @@ def build_thumbnail_html(
 """
 
 
+_CREATURES: dict[str, str] = {
+    "orca": """
+      <svg viewBox="0 0 360 170" width="520" height="245">
+        <path d="M24,96 C72,42 178,34 268,70 L328,36 L306,86 L340,124 L274,104 C202,138 92,136 24,96 Z" fill="#101820" stroke="#070B0F" stroke-width="4"/>
+        <path d="M138,48 L178,4 L198,54 Z" fill="#101820"/>
+        <ellipse cx="82" cy="78" rx="22" ry="11" fill="#F4EFE6" transform="rotate(-10 82 78)"/>
+        <path d="M84,116 C135,126 196,120 238,100 C196,104 140,104 84,116 Z" fill="#F4EFE6"/>
+        <ellipse cx="204" cy="64" rx="24" ry="8" fill="#B8C4CC" opacity="0.55"/>
+      </svg>
+    """,
+    "shark": """
+      <svg viewBox="0 0 360 170" width="500" height="236">
+        <path d="M22,94 C78,52 176,48 266,76 L332,36 L306,88 L338,128 L268,104 C186,128 90,126 22,94 Z" fill="#637480" stroke="#222C33" stroke-width="4"/>
+        <path d="M144,54 L182,12 L202,58 Z" fill="#637480"/>
+        <path d="M36,98 C100,118 188,118 256,100 C194,104 114,104 36,98 Z" fill="#DCE3E8"/>
+        <circle cx="62" cy="84" r="5" fill="#111"/>
+      </svg>
+    """,
+    "whale": """
+      <svg viewBox="0 0 400 180" width="560" height="252">
+        <path d="M28,72 C28,44 76,36 168,42 C240,46 292,66 336,84 L384,54 L368,94 L390,132 L334,106 C268,132 146,136 62,122 C36,118 28,98 28,72 Z" fill="#283B4A" stroke="#121E26" stroke-width="4"/>
+        <circle cx="96" cy="96" r="5" fill="#E6EEF2"/>
+        <path d="M40,106 L140,114" stroke="#121E26" stroke-width="4"/>
+      </svg>
+    """,
+    "squid": """
+      <svg viewBox="0 0 360 170" width="480" height="226">
+        <path d="M36,84 C74,42 152,38 206,66 L206,102 C152,130 74,126 36,84 Z" fill="#C94A38" stroke="#6B2016" stroke-width="4"/>
+        <circle cx="192" cy="84" r="18" fill="#F5EFE4" stroke="#222" stroke-width="4"/>
+        <circle cx="196" cy="84" r="8" fill="#111"/>
+        <path d="M206,68 C252,50 296,54 342,40 M206,78 C258,74 304,70 350,74 M206,90 C258,96 302,106 346,100 M206,100 C250,120 296,124 338,134" fill="none" stroke="#C94A38" stroke-width="9" stroke-linecap="round"/>
+      </svg>
+    """,
+    "diver": """
+      <svg viewBox="0 0 260 140" width="340" height="184">
+        <ellipse cx="140" cy="64" rx="54" ry="18" fill="#1E2832"/>
+        <circle cx="196" cy="62" r="16" fill="#E8C2A0"/>
+        <rect x="192" y="54" width="16" height="10" rx="3" fill="#46C4E6"/>
+        <rect x="116" y="38" width="44" height="14" rx="6" fill="#F2B830"/>
+        <path d="M88,62 L38,48 L44,64 L88,72 Z M88,70 L34,88 L42,102 L92,78 Z" fill="#1E2832"/>
+      </svg>
+    """,
+}
+
+_MEDALLION_ICONS: dict[str, str] = {
+    "lock": '<svg viewBox="0 0 80 80" width="74" height="74"><rect x="20" y="36" width="40" height="32" rx="6" fill="#2A3F4D"/><path d="M28,36 V26 A12,12 0 0,1 52,26 V36" fill="none" stroke="#2A3F4D" stroke-width="7"/><circle cx="40" cy="52" r="5" fill="#F4EDE0"/></svg>',
+    "pod": '<svg viewBox="0 0 80 80" width="74" height="74"><path d="M10,36 C26,22 48,22 68,36 C48,46 26,46 10,36 Z" fill="#14232E"/><path d="M18,56 C32,46 50,46 66,56 C50,64 32,64 18,56 Z" fill="#1E5D75"/></svg>',
+    "fish": '<svg viewBox="0 0 80 80" width="74" height="74"><path d="M14,40 C28,22 48,22 60,40 L72,26 L70,54 L60,40 C48,58 28,58 14,40 Z" fill="#2A9BB0"/><circle cx="64" cy="18" r="8" fill="#2ECC71"/></svg>',
+    "no_fish": '<svg viewBox="0 0 80 80" width="74" height="74"><path d="M14,40 C28,22 48,22 60,40 L72,26 L70,54 L60,40 C48,58 28,58 14,40 Z" fill="#6E7C85"/><line x1="16" y1="16" x2="64" y2="64" stroke="#E04332" stroke-width="8" stroke-linecap="round"/></svg>',
+    "brain": '<svg viewBox="0 0 80 80" width="74" height="74"><circle cx="32" cy="36" r="18" fill="#E88B9C"/><circle cx="48" cy="36" r="18" fill="#E88B9C"/><circle cx="36" cy="50" r="14" fill="#E88B9C"/><circle cx="46" cy="50" r="14" fill="#E88B9C"/></svg>',
+    "sonar": '<svg viewBox="0 0 80 80" width="74" height="74"><circle cx="22" cy="40" r="8" fill="#14232E"/><path d="M36,24 A22,22 0 0,1 36,56 M48,14 A34,34 0 0,1 48,66" fill="none" stroke="#1CA3B5" stroke-width="6" stroke-linecap="round"/></svg>',
+    "warning": '<svg viewBox="0 0 80 80" width="74" height="74"><polygon points="40,12 70,66 10,66" fill="#F2B830" stroke="#1E1E20" stroke-width="4"/><rect x="37" y="30" width="6" height="18" fill="#1E1E20"/><circle cx="40" cy="56" r="4" fill="#1E1E20"/></svg>',
+}
+
+
 def build_scene_html(
     scene: dict[str, Any],
     photo_path: Path | None = None,
@@ -206,6 +261,174 @@ def build_scene_html(
     """Render an Oceanverse-style animated HTML/CSS/SVG paper-cutout scene."""
     tpl = (scene.get("template") or "photo_frame").lower()
     overlays = _build_overlays_html(options, scene.get("narration", ""))
+
+    if tpl == "deep_water":
+        creature_svg = _CREATURES.get((scene.get("creature") or "orca").lower(), _CREATURES["orca"])
+        tag = html.escape(scene.get("tag", ""))
+        pts = json.dumps([{"x": (i * 151) % 1920, "y": (i * 97) % 1080, "r": 3 + (i % 6), "sp": 14 + (i % 24)} for i in range(30)])
+        body = f"""
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,#156982 0%,#0B3F56 48%,#041C2A 100%);"></div>
+        <!-- Sunbeams from surface -->
+        <div style="position:absolute;inset:0;background:linear-gradient(115deg,rgba(170,235,255,0.14) 0%,transparent 35%,rgba(170,235,255,0.10) 55%,transparent 78%);"></div>
+        <div id="particles"></div>
+        <div id="creature" style="position:absolute;left:560px;top:370px;filter:drop-shadow(0 22px 32px rgba(0,0,0,0.48));">{creature_svg}</div>
+        {f'<div id="tag" style="position:absolute;left:50%;top:175px;transform:translateX(-50%);background:#F4EDE0;color:#142834;font-size:44px;font-weight:900;padding:16px 40px;letter-spacing:1.5px;filter:drop-shadow(0 16px 26px rgba(0,0,0,0.48));clip-path:polygon(1% 4%,18% 0%,42% 5%,68% 0%,92% 4%,100% 14%,98% 88%,82% 100%,54% 96%,24% 100%,2% 95%,0% 20%);">{tag}</div>' if tag else ''}
+        """
+        script = f"""
+        const pts = {pts};
+        const pWrap = document.getElementById('particles');
+        const pEls = pts.map(p => {{ const d = document.createElement('div'); d.className='particle'; d.style.width=p.r+'px'; d.style.height=p.r+'px'; pWrap.appendChild(d); return d; }});
+        window.__setTime = function(t, dur) {{
+          pts.forEach((p, i) => {{
+            pEls[i].style.transform = `translate(${{p.x + Math.sin(t+i)*12}}px, ${{(p.y - t*p.sp + 10800)%1080}}px)`;
+          }});
+          const pct = clamp(t / Math.max(1, dur), 0, 1);
+          document.getElementById('creature').style.transform = `translate(${{-220 + pct * 440}}px, ${{Math.sin(t * 2.1) * 18}}px) rotate(${{Math.cos(t * 2.1) * 2.2}}deg)`;
+          const tg = document.getElementById('tag');
+          if (tg) {{
+            const e = easeOutBack(clamp(t / 0.55, 0, 1));
+            tg.style.transform = `translateX(-50%) scale(${{0.7 + 0.3 * e}}) rotate(-1.5deg)`;
+          }}
+        }};
+        """
+        return _base_html(body, script, overlays=overlays)
+
+    if tpl == "underwater_cliff":
+        creature_svg = _CREATURES.get((scene.get("creature") or "shark").lower(), _CREATURES["shark"])
+        tag = html.escape(scene.get("tag", ""))
+        body = f"""
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,#11556E 0%,#083145 55%,#031622 100%);"></div>
+        <!-- Paper-cutout underwater cliff ledge -->
+        <svg viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:1920px;height:1080px;">
+          <path d="M0,780 L280,690 L560,740 L840,650 L1180,760 L1520,690 L1920,760 L1920,1080 L0,1080 Z" fill="#1D4454" filter="drop-shadow(0 -14px 20px rgba(0,0,0,0.4))"/>
+          <path d="M0,890 L380,810 L760,870 L1220,820 L1640,880 L1920,840 L1920,1080 L0,1080 Z" fill="#102C38" filter="drop-shadow(0 -14px 22px rgba(0,0,0,0.5))"/>
+          <g id="kelp" stroke="#2D8C6E" stroke-width="14" stroke-linecap="round" fill="none">
+            <path d="M220,1080 Q190,940 230,820 Q260,720 220,620"/>
+            <path d="M280,1080 Q310,950 270,840 Q245,760 285,680"/>
+            <path d="M1620,1080 Q1590,930 1630,810 Q1660,710 1615,610"/>
+            <path d="M1690,1080 Q1720,960 1680,860 Q1655,780 1695,700"/>
+          </g>
+        </svg>
+        <div id="creature" style="position:absolute;left:640px;top:270px;filter:drop-shadow(0 24px 32px rgba(0,0,0,0.52));">{creature_svg}</div>
+        {f'<div id="tag" style="position:absolute;left:50%;top:150px;transform:translateX(-50%);background:#F4EDE0;color:#142834;font-size:42px;font-weight:900;padding:14px 36px;filter:drop-shadow(0 14px 24px rgba(0,0,0,0.45));">{tag}</div>' if tag else ''}
+        """
+        script = """
+        window.__setTime = function(t, dur) {
+          const pct = clamp(t / Math.max(1, dur), 0, 1);
+          document.getElementById('creature').style.transform = `translate(${240 - pct * 480}px, ${Math.sin(t * 1.8) * 16}px) scaleX(-1)`;
+          document.getElementById('kelp').style.transform = `skewX(${Math.sin(t * 1.4) * 3}deg)`;
+        };
+        """
+        return _base_html(body, script, overlays=overlays)
+
+    if tpl == "roadmap":
+        active_idx = int(scene.get("active_index", 1))
+        banner = html.escape(scene.get("banner", "Raison 1"))
+        cards = scene.get("cards") or ["Repas", "Culture", "Sonar", "Cerveau", "Mémoire"]
+        cards_html = ""
+        for idx, lbl in enumerate(cards[:5], start=1):
+            is_act = idx == active_idx
+            bg = "#F4EDE0" if is_act else "#243B4A"
+            fg = "#142834" if is_act else "#B8CDD9"
+            scale = "scale(1.08)" if is_act else "scale(0.95)"
+            border = "border:5px solid #E04332;" if is_act else "border:3px solid rgba(255,255,255,0.16);"
+            cards_html += f"""
+            <div class="rcard" data-idx="{idx}" style="width:270px;height:310px;background:{bg};color:{fg};{border}border-radius:12px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 22px 40px rgba(0,0,0,0.5);transform:{scale};">
+              <div style="width:68px;height:68px;border-radius:50%;background:{'#E04332' if is_act else '#122734'};color:#FFF;font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:22px;">{idx}</div>
+              <div style="font-size:28px;font-weight:900;line-height:1.25;">{html.escape(str(lbl))}</div>
+            </div>
+            """
+        body = f"""
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#145B73 0%,#072838 65%,#03131C 100%);"></div>
+        <div style="position:absolute;left:120px;right:120px;top:210px;display:flex;justify-content:space-between;align-items:center;">
+          {cards_html}
+        </div>
+        <div id="banner" style="position:absolute;left:50%;top:620px;transform:translateX(-50%);background:#F4EDE0;color:#142834;font-size:48px;font-weight:900;padding:22px 54px;border-left:14px solid #E04332;box-shadow:0 20px 40px rgba(0,0,0,0.55);white-space:nowrap;">
+          {banner}
+        </div>
+        """
+        script = """
+        window.__setTime = function(t, dur) {
+          document.querySelectorAll('.rcard').forEach(el => {
+            const idx = parseInt(el.dataset.idx, 10);
+            const e = easeOutBack(clamp((t - idx * 0.08) / 0.45, 0, 1));
+            el.style.opacity = clamp((t - idx * 0.06) / 0.25, 0, 1);
+            el.style.marginTop = ((1 - e) * 60) + 'px';
+          });
+          const b = document.getElementById('banner');
+          const be = easeOutBack(clamp((t - 0.35) / 0.5, 0, 1));
+          b.style.transform = `translateX(-50%) scale(${0.85 + 0.15 * be})`;
+        };
+        """
+        return _base_html(body, script, overlays=overlays)
+
+    if tpl == "medallions":
+        items = (scene.get("items") or [
+            {"icon": "lock", "label": "Verrouillé"},
+            {"icon": "pod", "label": "La matriarche"},
+            {"icon": "fish", "label": "Nourriture"},
+            {"icon": "no_fish", "label": "Hors menu"},
+        ])[:4]
+        med_html = ""
+        for idx, it in enumerate(items):
+            ico = _MEDALLION_ICONS.get((it.get("icon") or "lock").lower(), _MEDALLION_ICONS["lock"])
+            lbl = html.escape(str(it.get("label", "")))
+            med_html += f"""
+            <div class="med" data-idx="{idx}" style="display:flex;flex-direction:column;align-items:center;width:340px;">
+              <div style="width:210px;height:210px;border-radius:50%;background:#F4EDE0;display:flex;align-items:center;justify-content:center;box-shadow:0 22px 42px rgba(0,0,0,0.52);border:6px solid #E4DAC8;">
+                {ico}
+              </div>
+              <div style="margin-top:28px;background:#F4EDE0;color:#142834;font-size:32px;font-weight:900;padding:12px 28px;box-shadow:0 12px 24px rgba(0,0,0,0.45);transform:rotate({-1.5 if idx % 2 == 0 else 1.5}deg);">
+                {lbl}
+              </div>
+            </div>
+            """
+        body = f"""
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#13566E 0%,#072737 68%,#03121B 100%);"></div>
+        <div style="position:absolute;left:120px;right:120px;top:310px;display:flex;justify-content:space-around;align-items:flex-start;">
+          {med_html}
+        </div>
+        """
+        script = """
+        window.__setTime = function(t, dur) {
+          document.querySelectorAll('.med').forEach(el => {
+            const idx = parseInt(el.dataset.idx, 10);
+            const e = easeOutBack(clamp((t - idx * 0.22) / 0.5, 0, 1));
+            el.style.opacity = clamp((t - idx * 0.2) / 0.25, 0, 1);
+            el.style.transform = `translateY(${(1 - e) * 70}px) scale(${0.8 + 0.2 * e})`;
+          });
+        };
+        """
+        return _base_html(body, script, overlays=overlays)
+
+    if tpl == "timeline":
+        y0 = int(scene.get("start_year", 1800))
+        y1 = int(scene.get("end_year", 2025))
+        yh = int(scene.get("highlight_year", 1970))
+        lbl = html.escape(scene.get("label", "Chasse commerciale"))
+        pct = max(5.0, min(95.0, ((yh - y0) / max(1, y1 - y0)) * 100.0))
+        body = f"""
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,#EAE1D0 0%,#DDD1BC 56%,#16657D 56%,#072838 100%);"></div>
+        <!-- Jagged horizontal paper timeline ruler -->
+        <div style="position:absolute;left:140px;right:140px;top:250px;height:130px;background:#F7F2E8;box-shadow:0 18px 36px rgba(0,0,0,0.32);display:flex;align-items:center;padding:0 54px;">
+          <div style="position:relative;width:100%;height:8px;background:#1A303D;border-radius:4px;">
+            <div id="tbar" style="width:0%;height:100%;background:#E04332;border-radius:4px;"></div>
+            <div style="position:absolute;left:0;top:22px;font-size:32px;font-weight:900;color:#1A303D;">{y0}</div>
+            <div style="position:absolute;right:0;top:22px;font-size:32px;font-weight:900;color:#1A303D;">{y1}</div>
+            <div id="pin" style="position:absolute;left:{pct:.1f}%;top:-24px;transform:translateX(-50%);background:#E04332;color:#FFF;font-size:30px;font-weight:900;padding:8px 20px;border-radius:8px;box-shadow:0 8px 18px rgba(0,0,0,0.35);">{yh}</div>
+          </div>
+        </div>
+        <div style="position:absolute;left:50%;top:450px;transform:translateX(-50%);background:#142834;color:#F5EFE4;font-size:44px;font-weight:900;padding:16px 40px;border-radius:10px;box-shadow:0 14px 28px rgba(0,0,0,0.45);">{lbl}</div>
+        <div id="whale" style="position:absolute;left:640px;top:670px;filter:drop-shadow(0 18px 28px rgba(0,0,0,0.5));">{_CREATURES['whale']}</div>
+        """
+        script = f"""
+        window.__setTime = function(t, dur) {{
+          const p = easeOutCubic(clamp(t / Math.max(0.6, dur * 0.65), 0, 1));
+          document.getElementById('tbar').style.width = ({pct:.1f} * p) + '%';
+          document.getElementById('whale').style.transform = `translateX(${{-120 + p * 240}}px)`;
+        }};
+        """
+        return _base_html(body, script, overlays=overlays)
 
     if tpl == "ocean_surface":
         headline = html.escape(scene.get("headline", ""))

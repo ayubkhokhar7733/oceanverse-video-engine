@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         if not script_path.exists():
             print(f"ERROR: {script_path} not found.", file=sys.stderr)
             return 1
-        out = plan_paper_video(script_path, ep_dir / "video.yaml", root_dir, title=args.title)
+        out = plan_paper_video(script_path, ep_dir / "video.yaml", root_dir, title=args.title, language=getattr(args, "language", "French"))
         print(f"Planned paper-cutout video: {out}")
         return 0
 
@@ -115,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         if not script_path.exists():
             print(f"ERROR: {script_path} not found.", file=sys.stderr)
             return 1
-        plan_paper_video(script_path, ep_dir / "video.yaml", root_dir, title=args.title or args.topic)
+        plan_paper_video(script_path, ep_dir / "video.yaml", root_dir, title=args.title or args.topic, language=args.language)
 
     video_yaml = ep_dir / "video.yaml"
     if not video_yaml.exists():
