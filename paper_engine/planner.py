@@ -11,6 +11,7 @@ import yaml
 from dotenv import load_dotenv
 
 _VALID_TEMPLATES = [
+    "dynamic_scene",
     "swimmer_badges",
     "scale_diagram",
     "prey_grid",
@@ -59,7 +60,10 @@ def _plan_chunk_with_groq(
     prompt = (
         "You are the motion-graphics director for a French/international Oceanverse-style 2D paper-cutout documentary.\n"
         f"CRITICAL LANGUAGE RULE: ALL on-screen text (headline, label, tag, title, subtitle, caption, items) MUST be written in {language} (matching the narration). ONLY 'query' (for stock photo search) should be in English.\n"
-        "CRITICAL VARIETY RULE: NEVER use the same 'template' twice in a row. Match each beat's narration visually using these 14 templates:\n"
+        "CRITICAL SYNC RULE: Every second of the video MUST visually illustrate the exact words being spoken.\n"
+        "Prefer 'dynamic_scene' for rich bespoke visual metaphors where 2-4 paper-cutout SVG objects & keyword tags pop in sequentially at 'enter_at_pct' (0.0 to 0.85) synced to the narration!\n"
+        "CRITICAL VARIETY RULE: NEVER use the same 'template' twice in a row (except 'dynamic_scene' with completely different SVG visuals). Choose from:\n"
+        "0. 'dynamic_scene': universal narration-synced SVG paper-cutout scene! Fields: bg_theme ('deep_ocean'|'abyss'|'surface'|'prehistoric'|'warm_paper'), elements: [{svg: '<svg viewBox=\"0 0 240 240\" width=\"240\" height=\"240\">...</svg>', x: 300..1620, y: 220..760, enter_at_pct: 0.0..0.75, motion: 'float'|'swim_right'|'swim_left'|'rise'}], tags: [{text: 'short 2-3 words in narration language', x: 350..1550, y: 150..820, enter_at_pct: 0.1..0.8, color: '#F4EDE0'|'#E04332'}]\n"
         "1. 'swimmer_badges': floating human swimmer + 2-3 circular cream badges popping above (fields: badges: subset of ['no_shell','low_speed','warning','sonar','brain'])\n"
         "2. 'scale_diagram': dashed measurement rulers comparing a giant marine animal vs a school bus (fields: giant ['whale'|'orca'|'shark'|'squid'], top_label, bottom_label)\n"
         "3. 'prey_grid': 2x5 torn-paper grid of 9 ocean prey + 1 highlighted cream human card (fields: highlight_label)\n"
@@ -131,10 +135,11 @@ def plan_paper_video(
         print(f"  Planning visual beats {start + 1}-{start + len(chunk)} of {len(numbered)}...", flush=True)
         all_scenes.extend(_plan_chunk_with_groq(api_key, chunk, language=language))
 
-    # Enforce strict anti-repeat rule: never allow identical templates back-to-back
+    # Enforce strict anti-repeat rule for fixed templates (dynamic_scene is unique per beat)
     fallback_cycle = ["deep_water", "photo_frame", "underwater_cliff", "medallions", "ocean_surface"]
     for i in range(1, len(all_scenes)):
-        if all_scenes[i].get("template") == all_scenes[i - 1].get("template"):
+        cur_t = all_scenes[i].get("template")
+        if cur_t != "dynamic_scene" and cur_t == all_scenes[i - 1].get("template"):
             alt = fallback_cycle[i % len(fallback_cycle)]
             if alt == all_scenes[i - 1].get("template"):
                 alt = fallback_cycle[(i + 1) % len(fallback_cycle)]

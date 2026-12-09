@@ -301,6 +301,92 @@ def build_scene_html(
     tpl = (scene.get("template") or "photo_frame").lower()
     overlays = _build_overlays_html(options, scene.get("narration", ""))
 
+    if tpl == "dynamic_scene":
+        # Universal narration-synced paper-cutout scene: every element & keyword tag enters
+        # at its exact enter_at_pct (0.0..1.0) matching when those words are spoken!
+        bg_theme = (scene.get("bg_theme") or "deep_ocean").lower()
+        bg_map = {
+            "deep_ocean": "linear-gradient(180deg,#166D86 0%,#0A3D54 55%,#041B29 100%)",
+            "abyss": "linear-gradient(180deg,#0A2C40 0%,#041522 60%,#020910 100%)",
+            "surface": "linear-gradient(180deg,#EDE4D3 0%,#DFD2BC 48%,#1C7792 48%,#0A3347 100%)",
+            "prehistoric": "linear-gradient(180deg,#2C4A52 0%,#143038 55%,#08191F 100%)",
+            "warm_paper": "linear-gradient(180deg,#F2E9DA 0%,#E3D6C0 100%)",
+        }
+        bg_css = bg_map.get(bg_theme, bg_map["deep_ocean"])
+        elements = scene.get("elements") or []
+        tags = scene.get("tags") or []
+
+        elems_html = ""
+        for idx, el in enumerate(elements[:6]):
+            ex = int(el.get("x", 960))
+            ey = int(el.get("y", 480))
+            enter_pct = float(el.get("enter_at_pct", idx * 0.18))
+            motion = html.escape(str(el.get("motion", "float")))
+            svg_raw = str(el.get("svg", "")).strip()
+            # Basic safety: only allow <svg ...>...</svg> without <script>
+            if "<script" in svg_raw.lower() or not svg_raw.lower().startswith("<svg"):
+                svg_raw = _MEDALLION_ICONS["warning"]
+            elems_html += f"""
+            <div class="dyn-el" data-enter="{enter_pct:.2f}" data-motion="{motion}" style="position:absolute;left:{ex}px;top:{ey}px;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 28px rgba(0,0,0,0.45));opacity:0;">
+              {svg_raw}
+            </div>
+            """
+
+        tags_html = ""
+        for idx, tg in enumerate(tags[:4]):
+            tx = int(tg.get("x", 960))
+            ty = int(tg.get("y", 180 + idx * 120))
+            enter_pct = float(tg.get("enter_at_pct", 0.15 + idx * 0.25))
+            txt = html.escape(str(tg.get("text", "")))
+            accent = html.escape(str(tg.get("color", "#F4EDE0")))
+            fg = "#FFFFFF" if accent.upper() in ("#E04332", "#C93626", "#142834") else "#142834"
+            tags_html += f"""
+            <div class="dyn-tag" data-enter="{enter_pct:.2f}" style="position:absolute;left:{tx}px;top:{ty}px;transform:translate(-50%,-50%);background:{accent};color:{fg};font-size:38px;font-weight:900;padding:14px 32px;letter-spacing:1.2px;box-shadow:0 14px 28px rgba(0,0,0,0.48);opacity:0;white-space:nowrap;">
+              {txt}
+            </div>
+            """
+
+        pts = json.dumps([{"x": (i * 149) % 1920, "y": (i * 83) % 1080, "r": 3 + (i % 5), "sp": 12 + (i % 22)} for i in range(26)])
+        body = f"""
+        <div style="position:absolute;inset:0;background:{bg_css};"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(114deg,rgba(190,240,255,0.12) 0%,transparent 35%,rgba(190,240,255,0.08) 58%,transparent 80%);"></div>
+        <div id="particles"></div>
+        {elems_html}
+        {tags_html}
+        """
+        script = f"""
+        const pts = {pts};
+        const pWrap = document.getElementById('particles');
+        const pEls = pts.map(p => {{ const d = document.createElement('div'); d.className='particle'; d.style.width=p.r+'px'; d.style.height=p.r+'px'; pWrap.appendChild(d); return d; }});
+        window.__setTime = function(t, dur) {{
+          const pct = clamp(t / Math.max(0.5, dur), 0, 1);
+          pts.forEach((p, i) => {{
+            pEls[i].style.transform = `translate(${{p.x + Math.sin(t+i)*10}}px, ${{(p.y - t*p.sp + 10800)%1080}}px)`;
+          }});
+          document.querySelectorAll('.dyn-el').forEach((el, i) => {{
+            const ent = parseFloat(el.dataset.enter || '0');
+            const mot = el.dataset.motion || 'float';
+            const local = clamp((pct - ent) / 0.18, 0, 1);
+            const e = easeOutBack(local);
+            el.style.opacity = clamp((pct - ent) / 0.10, 0, 1);
+            let dx = 0, dy = Math.sin(t * 2.0 + i) * 10;
+            if (mot === 'swim_right') dx = -120 + pct * 240;
+            else if (mot === 'swim_left') dx = 120 - pct * 240;
+            else if (mot === 'rise') dy = (1 - e) * 90 + Math.sin(t * 2 + i) * 8;
+            el.style.transform = `translate(calc(-50% + ${{dx}}px), calc(-50% + ${{dy}}px)) scale(${{0.65 + 0.35 * e}})`;
+          }});
+          document.querySelectorAll('.dyn-tag').forEach((el, i) => {{
+            const ent = parseFloat(el.dataset.enter || '0.1');
+            const local = clamp((pct - ent) / 0.16, 0, 1);
+            const e = easeOutBack(local);
+            el.style.opacity = clamp((pct - ent) / 0.08, 0, 1);
+            const rot = (i % 2 === 0 ? -1.4 : 1.4);
+            el.style.transform = `translate(-50%, calc(-50% + ${{(1 - e) * 36}}px)) scale(${{0.7 + 0.3 * e}}) rotate(${{rot}}deg)`;
+          }});
+        }};
+        """
+        return _base_html(body, script, overlays=overlays)
+
     if tpl == "swimmer_badges":
         badges = (scene.get("badges") or ["no_shell", "low_speed"])[:3]
         b_positions = [(540, 220), (890, 110), (1220, 220)]
