@@ -181,8 +181,8 @@ def fetch_scene_media(
     if src == "wikimedia":
         return _fetch_wikimedia(query, out_path)
 
-    # Auto cascade: Pexels -> Pixabay -> Wikimedia (free, zero-key) -> Cloudflare AI
-    for fn in (_fetch_pexels, _fetch_pixabay, _fetch_wikimedia, _fetch_cloudflare_ai):
+    # Auto cascade: Pexels -> Pixabay -> Cloudflare Flux AI (clean ocean art, no random Wikimedia paintings)
+    for fn in (_fetch_pexels, _fetch_pixabay, _fetch_cloudflare_ai, _fetch_wikimedia):
         try:
             res = fn(query, out_path)
             if res:

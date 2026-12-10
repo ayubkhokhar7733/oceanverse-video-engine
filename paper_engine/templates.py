@@ -174,9 +174,12 @@ def build_thumbnail_html(
     return f"""<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@900&display=swap" rel="stylesheet" />
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{ width: 1280px; height: 720px; overflow: hidden; font-family: Impact, 'Segoe UI', Arial, sans-serif; background: #04131D; }}
+  html, body {{ width: 1280px; height: 720px; overflow: hidden; font-family: 'Anton', 'Montserrat', Impact, 'DejaVu Sans', sans-serif; font-weight: 900; background: #04131D; }}
 </style>
 </head>
 <body>
@@ -533,7 +536,7 @@ def build_scene_html(
             pEls[i].style.transform = `translate(${{p.x + Math.sin(t+i)*12}}px, ${{(p.y - t*p.sp + 10800)%1080}}px)`;
           }});
           const pct = clamp(t / Math.max(1, dur), 0, 1);
-          document.getElementById('creature').style.transform = `translate(${{-220 + pct * 440}}px, ${{Math.sin(t * 2.1) * 18}}px) rotate(${{Math.cos(t * 2.1) * 2.2}}deg)`;
+          document.getElementById('creature').style.transform = `translate(${{-220 + pct * 440}}px, ${{Math.sin(t * 2.1) * 18}}px) scaleX(-1) rotate(${{Math.cos(t * 2.1) * 2.2}}deg)`;
           const tg = document.getElementById('tag');
           if (tg) {{
             const e = easeOutBack(clamp(t / 0.55, 0, 1));
@@ -565,7 +568,7 @@ def build_scene_html(
         script = """
         window.__setTime = function(t, dur) {
           const pct = clamp(t / Math.max(1, dur), 0, 1);
-          document.getElementById('creature').style.transform = `translate(${240 - pct * 480}px, ${Math.sin(t * 1.8) * 16}px) scaleX(-1)`;
+          document.getElementById('creature').style.transform = `translate(${240 - pct * 480}px, ${Math.sin(t * 1.8) * 16}px)`;
           document.getElementById('kelp').style.transform = `skewX(${Math.sin(t * 1.4) * 3}deg)`;
         };
         """
@@ -665,7 +668,7 @@ def build_scene_html(
             <div id="tbar" style="width:0%;height:100%;background:#E04332;border-radius:4px;"></div>
             <div style="position:absolute;left:0;top:22px;font-size:32px;font-weight:900;color:#1A303D;">{y0}</div>
             <div style="position:absolute;right:0;top:22px;font-size:32px;font-weight:900;color:#1A303D;">{y1}</div>
-            <div id="pin" style="position:absolute;left:{pct:.1f}%;top:-24px;transform:translateX(-50%);background:#E04332;color:#FFF;font-size:30px;font-weight:900;padding:8px 20px;border-radius:8px;box-shadow:0 8px 18px rgba(0,0,0,0.35);">{yh}</div>
+            <div id="pin" style="position:absolute;left:{pct:.1f}%;top:-54px;transform:translateX(-50%);background:#E04332;color:#FFF;font-size:30px;font-weight:900;padding:8px 20px;border-radius:8px;box-shadow:0 8px 18px rgba(0,0,0,0.35);">{yh}</div>
           </div>
         </div>
         <div style="position:absolute;left:50%;top:450px;transform:translateX(-50%);background:#142834;color:#F5EFE4;font-size:44px;font-weight:900;padding:16px 40px;border-radius:10px;box-shadow:0 14px 28px rgba(0,0,0,0.45);">{lbl}</div>
@@ -675,7 +678,7 @@ def build_scene_html(
         window.__setTime = function(t, dur) {{
           const p = easeOutCubic(clamp(t / Math.max(0.6, dur * 0.65), 0, 1));
           document.getElementById('tbar').style.width = ({pct:.1f} * p) + '%';
-          document.getElementById('whale').style.transform = `translateX(${{-120 + p * 240}}px)`;
+          document.getElementById('whale').style.transform = `translateX(${{-120 + p * 240}}px) scaleX(-1)`;
         }};
         """
         return _base_html(body, script, overlays=overlays)

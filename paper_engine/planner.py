@@ -60,6 +60,7 @@ def _plan_chunk_with_groq(
     prompt = (
         "You are the motion-graphics director for a French/international Oceanverse-style 2D paper-cutout documentary.\n"
         f"CRITICAL LANGUAGE RULE: ALL on-screen text (headline, label, tag, title, subtitle, caption, items) MUST be written in {language} (matching the narration). ONLY 'query' (for stock photo search) should be in English.\n"
+        "CRITICAL CREATURE MATCHING: Always match the animal to the narration: cachalot/baleine -> 'whale', calmar/pieuvre -> 'squid', orque -> 'orca', requin -> 'shark', plongeur/humain -> 'diver'.\n"
         "CRITICAL SYNC RULE: Every second of the video MUST visually illustrate the exact words being spoken.\n"
         "Prefer 'dynamic_scene' for rich bespoke visual metaphors where 2-4 paper-cutout SVG objects & keyword tags pop in sequentially at 'enter_at_pct' (0.0 to 0.85) synced to the narration!\n"
         "CRITICAL VARIETY RULE: NEVER use the same 'template' twice in a row (except 'dynamic_scene' with completely different SVG visuals). Choose from:\n"

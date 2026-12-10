@@ -169,11 +169,19 @@ def build_paper_episode(
         html_path.write_text(html_str, encoding="utf-8")
         prepared.append((sc, html_path, audio_wav, dur))
 
-    # Pick hero photo for HTML/CSS thumbnail
+    # Generate a dedicated dramatic hero illustration for thumbnail.png (Cloudflare Flux) or fallback to media
     hero_photo: Path | None = None
-    for f in sorted(media_dir.glob("*.jpg")):
-        hero_photo = f
-        break
+    if opts.get("thumbnail_enabled", True):
+        thumb_prompt = (
+            f"Dramatic cinematic 2D stylized deep ocean documentary thumbnail artwork about {data.get('title', 'deep sea predator')}, "
+            "giant marine creature glowing in deep abyssal blue water on the right side, dark open water on the left side for title text, "
+            "high contrast, vibrant teal and deep navy colors, no text, no letters, no watermark"
+        )
+        hero_photo = fetch_scene_media(thumb_prompt, media_dir, source="cloudflare")
+    if hero_photo is None:
+        for f in sorted(media_dir.glob("*.jpg")):
+            hero_photo = f
+            break
 
     seg_paths: list[Path] = []
     thumbnail_png = build_dir / "thumbnail.png"
@@ -201,7 +209,7 @@ def build_paper_episode(
                 thumb_html_path = html_dir / "thumbnail.html"
                 thumb_html_path.write_text(thumb_html, encoding="utf-8")
                 tpage = browser.new_page(viewport={"width": 1280, "height": 720})
-                tpage.goto(thumb_html_path.resolve().as_uri(), wait_until="load")
+                tpage.goto(thumb_html_path.resolve().as_uri(), wait_until="networkidle")
                 tpage.screenshot(path=str(thumbnail_png))
                 tpage.close()
         finally:
